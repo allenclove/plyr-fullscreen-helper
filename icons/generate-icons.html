@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生成图标 - Plyr全屏助手</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+    .icon-preview {
+      display: flex;
+      gap: 20px;
+      margin: 20px 0;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+    .icon-item {
+      text-align: center;
+    }
+    .icon-item canvas {
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .icon-item label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+    }
+    button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover {
+      background: #218838;
+    }
+    button.secondary {
+      background: #6c757d;
+    }
+    button.secondary:hover {
+      background: #5a6268;
+    }
+    .instructions {
+      margin-top: 30px;
+      padding: 15px;
+      background: #e7f5ff;
+      border-left: 4px solid #007bff;
+      border-radius: 4px;
+    }
+    .instructions h3 {
+      margin-top: 0;
+      color: #0056b3;
+    }
+    .instructions ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+    .instructions li {
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+    .success {
+      margin-top: 20px;
+      padding: 12px;
+      background: #d4edda;
+      color: #155724;
+      border-radius: 4px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎬 生成图标</h1>
+    <p class="subtitle">Plyr全屏助手 - Chrome扩展图标生成工具</p>
+
+    <button onclick="generateIcons()">生成图标</button>
+    <button class="secondary" onclick="downloadAll()">下载所有图标</button>
+
+    <div class="icon-preview" id="preview"></div>
+
+    <div class="success" id="success"></div>
+
+    <div class="instructions">
+      <h3>📋 使用说明</h3>
+      <ol>
+        <li>点击"生成图标"按钮生成预览</li>
+        <li>右键点击每个图标，选择"图片另存为..."</li>
+        <li>将图标保存到 <code>icons</code> 文件夹中，命名为：
+          <ul>
+            <li><code>icon16.png</code> - 16x16 像素</li>
+            <li><code>icon48.png</code> - 48x48 像素</li>
+            <li><code>icon128.png</code> - 128x128 像素</li>
+          </ul>
+        </li>
+        <li>或者直接点击"下载所有图标"按钮自动下载</li>
+        <li>完成后，刷新Chrome扩展页面即可看到新图标</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    const sizes = [16, 48, 128];
+    const canvases = {};
+
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      const scale = size / 128;
+
+      // 背景 - 绿色圆角矩形
+      ctx.fillStyle = '#28a745';
+      ctx.beginPath();
+      const radius = 24 * scale;
+      ctx.roundRect(0, 0, size, size, radius);
+      ctx.fill();
+
+      // 播放按钮图标
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+
+      // 绘制播放三角形
+      const centerX = size * 0.5;
+      const centerY = size * 0.5;
+      const triangleSize = size * 0.25;
+
+      ctx.moveTo(centerX - triangleSize * 0.4, centerY - triangleSize * 0.6);
+      ctx.lineTo(centerX - triangleSize * 0.4, centerY + triangleSize * 0.6);
+      ctx.lineTo(centerX + triangleSize * 0.6, centerY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 全屏扩展箭头效果（四个角）
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2 * scale;
+      ctx.lineCap = 'round';
+
+      const cornerSize = size * 0.15;
+      const padding = size * 0.2;
+
+      // 左上角
+      ctx.beginPath();
+      ctx.moveTo(padding, padding + cornerSize);
+      ctx.lineTo(padding, padding);
+      ctx.lineTo(padding + cornerSize, padding);
+      ctx.stroke();
+
+      // 右上角
+      ctx.beginPath();
+      ctx.moveTo(size - padding - cornerSize, padding);
+      ctx.lineTo(size - padding, padding);
+      ctx.lineTo(size - padding, padding + cornerSize);
+      ctx.stroke();
+
+      // 左下角
+      ctx.beginPath();
+      ctx.moveTo(padding, size - padding - cornerSize);
+      ctx.lineTo(padding, size - padding);
+      ctx.lineTo(padding + cornerSize, size - padding);
+      ctx.stroke();
+
+      // 右下角
+      ctx.beginPath();
+      ctx.moveTo(size - padding - cornerSize, size - padding);
+      ctx.lineTo(size - padding, size - padding);
+      ctx.lineTo(size - padding, size - padding - cornerSize);
+      ctx.stroke();
+    }
+
+    function generateIcons() {
+      const preview = document.getElementById('preview');
+      preview.innerHTML = '';
+
+      sizes.forEach(size => {
+        const item = document.createElement('div');
+        item.className = 'icon-item';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        canvas.id = `icon${size}`;
+
+        drawIcon(canvas, size);
+        canvases[size] = canvas;
+
+        const label = document.createElement('label');
+        label.textContent = `icon${size}.png (${size}x${size})`;
+
+        item.appendChild(canvas);
+        item.appendChild(label);
+        preview.appendChild(item);
+      });
+
+      document.getElementById('success').textContent = '✅ 图标生成成功！右键点击图标保存，或点击"下载所有图标"';
+      document.getElementById('success').style.display = 'block';
+    }
+
+    function downloadIcon(size) {
+      const canvas = canvases[size];
+      const link = document.createElement('a');
+      link.download = `icon${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function downloadAll() {
+      if (Object.keys(canvases).length === 0) {
+        generateIcons();
+        setTimeout(downloadAll, 100);
+        return;
+      }
+
+      sizes.forEach((size, index) => {
+        setTimeout(() => {
+          downloadIcon(size);
+        }, index * 300);
+      });
+
+      document.getElementById('success').textContent = '✅ 图标已开始下载，请检查下载文件夹';
+    }
+
+    // 页面加载时自动生成
+    window.onload = generateIcons;
+  </script>
+</body>
+</html>

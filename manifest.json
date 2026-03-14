@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Plyr全屏助手",
+  "version": "1.0.0",
+  "description": "为Plyr播放器提供网页全屏功能，自动检测播放事件并启用全屏",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "js": ["content/content.js"],
+      "matches": ["<all_urls>"],
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
